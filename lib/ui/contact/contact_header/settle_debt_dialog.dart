@@ -35,7 +35,7 @@ class SettleDebtDialog extends StatelessWidget {
   String _buildConfirmationText() {
     final balancesCancelOut = approxEqual(totalDebt, 0);
     if (balancesCancelOut) {
-      return 'No payment is needed. This action settle the balance across all shared groups.';
+      return 'No payment is needed. This action will settle the balance across all shared groups.';
     }
 
     final amount =
