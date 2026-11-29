@@ -105,6 +105,29 @@ void main() {
         expect(await getBalance(firestore, groupId: 'owing'), 30);
       });
     });
+
+    group('removing a contact', () {
+      testWidgets('removes the contact when confirmed from the actions menu', (
+        tester,
+      ) async {
+        await seedUsers(firestore);
+        final contactRepository = ContactRepository(firestore);
+        await contactRepository.addContact(currentUid, contactUid);
+        await pumpContactPage(tester, firestore);
+
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Remove contact'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Remove'));
+        await tester.pumpAndSettle();
+
+        final contacts = await contactRepository
+            .listenForContacts(currentUid)
+            .first;
+        expect(contacts, isEmpty);
+      });
+    });
   });
 }
 
@@ -152,6 +175,9 @@ Future<void> pumpContactPage(
       ),
       Provider<PaymentService>(
         create: (_) => PaymentService(groupRepository, firestore),
+      ),
+      Provider<ContactRepository>(
+        create: (_) => ContactRepository(firestore),
       ),
       Provider<ErrorService>(create: (_) => MockErrorService()),
     ],

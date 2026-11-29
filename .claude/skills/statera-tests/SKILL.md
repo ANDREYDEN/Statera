@@ -1,6 +1,6 @@
 ---
 name: statera-tests
-description: Patterns and guidelines for writing widget tests. Use these instructions when asked to create tests for a Flutter widget.
+description: Patterns and guidelines for writing Dart tests. Use these instructions when asked to create tests for a Flutter widget, repository, service or a utility.
 ---
 
 ## General Guidelines
@@ -30,9 +30,12 @@ description: Patterns and guidelines for writing widget tests. Use these instruc
 - always extract a helper method that pumps the widget under test, it should be named `pump[WidgetName]` and take the `WidgetTester` as its first parameter (e.g. `pumpContactPage(tester, firestore)`).
 - for flows that touch repositories, prefer a `FakeFirebaseFirestore` with the real repositories (provided via `extraProviders`) over mocks, seed the data with `seed[Thing]` helpers and assert on the resulting documents.
 
-## Service Unit Tests
+## Service/Repository Unit Tests
 
-- ensure that only one service method is called per test - the method under test; to test how multiple service methods interact together, write a widget test that uses the service instead.
+- exactly one service/repository method call is allowed per test: the method under test. Never call a second service/repository method to arrange or assert state, even one that's covered by its own test elsewhere in the file.
+- to test how multiple service methods interact, write a widget test under `test/ui/` using `customPump` instead of chaining method calls in a unit test.
+- before adding a new service/repository test, check that neighboring tests in the same file aren't already violating this rule — don't copy that pattern just because it's already there.
+- nest the tests for each method in its own `group('methodName', () { ... })` inside the outer `group('ServiceName', ...)`, so the resulting test names read as `ServiceName methodName does X`.
 
 ## BLoC Tests
 

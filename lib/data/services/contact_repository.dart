@@ -37,4 +37,8 @@ class ContactRepository extends Firestore {
           ),
         );
   }
+
+  Future<void> removeContact(String uid, String contactUid) async {
+    await getContactsCollection(uid).doc(contactUid).delete();
+  }
 }

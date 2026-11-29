@@ -8,78 +8,105 @@ main() {
   group('ContactRepository', () {
     const uid = 'me';
 
-    test('adds a contact and reads it back with the correct uid', () async {
-      // arrange
-      final firestore = FakeFirebaseFirestore();
-      final friend = CustomUser.fake(uid: 'friend', name: 'Friend');
+    group('addContact', () {
+      test(
+        "adds a contact at a document keyed by the new contact's uid",
+        () async {
+          // arrange
+          final firestore = FakeFirebaseFirestore();
+          final friend = CustomUser.fake(uid: 'friend', name: 'Friend');
 
-      await firestore
-          .collection('users')
-          .doc(friend.uid)
-          .set(friend.toFirestore());
+          await firestore
+              .collection('users')
+              .doc(friend.uid)
+              .set(friend.toFirestore());
 
-      final contactRepository = ContactRepository(firestore);
+          final contactRepository = ContactRepository(firestore);
 
-      // act
-      await contactRepository.addContact(uid, friend.uid);
-      final contacts = await contactRepository.listenForContacts(uid).first;
+          // act
+          await contactRepository.addContact(uid, friend.uid);
 
-      // assert
-      expect(contacts, hasLength(1));
-      expect(contacts.first.uid, friend.uid);
-      expect(contacts.first.name, friend.name);
-    });
+          // assert
+          final contactDoc = await firestore
+              .collection('users')
+              .doc(uid)
+              .collection('contacts')
+              .doc(friend.uid)
+              .get();
+          expect(contactDoc.exists, isTrue);
+          expect(contactDoc.data()?['name'], friend.name);
+          expect(contactDoc.data()?['uid'], friend.uid);
+        },
+      );
 
-    test(
-      'throws a ConflictException and does not duplicate an existing contact',
-      () async {
-        final firestore = FakeFirebaseFirestore();
-        final friend = CustomUser.fake(uid: 'friend', name: 'Friend');
+      test(
+        'throws a ConflictException and does not duplicate an existing contact',
+        () async {
+          final firestore = FakeFirebaseFirestore();
+          final friend = CustomUser.fake(uid: 'friend', name: 'Friend');
+          await firestore
+              .collection('users')
+              .doc(uid)
+              .collection('contacts')
+              .doc(friend.uid)
+              .set(Contact(uid: friend.uid, name: friend.name).toJson());
 
-        await firestore
-            .collection('users')
-            .doc(friend.uid)
-            .set(friend.toFirestore());
+          final contactRepository = ContactRepository(firestore);
 
-        final contactRepository = ContactRepository(firestore);
+          await expectLater(
+            contactRepository.addContact(uid, friend.uid),
+            throwsA(isA<ConflictException>()),
+          );
 
-        await contactRepository.addContact(uid, friend.uid);
-        await expectLater(
-          contactRepository.addContact(uid, friend.uid),
-          throwsA(isA<ConflictException>()),
-        );
+          final contactsSnap = await firestore
+              .collection('users')
+              .doc(uid)
+              .collection('contacts')
+              .get();
+          expect(contactsSnap.docs, hasLength(1));
+        },
+      );
 
-        final contacts = await contactRepository.listenForContacts(uid).first;
-        expect(contacts, hasLength(1));
-      },
-    );
+      test(
+        'throws an EntityNotFoundException when the user does not exist',
+        () {
+          final contactRepository = ContactRepository(FakeFirebaseFirestore());
 
-    test('throws an EntityNotFoundException when the user does not exist', () {
-      final contactRepository = ContactRepository(FakeFirebaseFirestore());
-
-      expect(
-        contactRepository.addContact(uid, 'missing'),
-        throwsA(isA<EntityNotFoundException>()),
+          expect(
+            contactRepository.addContact(uid, 'missing'),
+            throwsA(isA<EntityNotFoundException>()),
+          );
+        },
       );
     });
 
-    test('stores the contact uid in the contact document', () async {
-      final firestore = FakeFirebaseFirestore();
-      final friend = CustomUser.fake(uid: 'friend', name: 'Friend');
-      await firestore
-          .collection('users')
-          .doc(friend.uid)
-          .set(friend.toFirestore());
+    group('removeContact', () {
+      test('deletes the contact document', () async {
+        final firestore = FakeFirebaseFirestore();
+        final friend = CustomUser.fake(uid: 'friend', name: 'Friend');
+        await firestore
+            .collection('users')
+            .doc(uid)
+            .collection('contacts')
+            .doc(friend.uid)
+            .set(Contact(uid: friend.uid, name: friend.name).toJson());
 
-      await ContactRepository(firestore).addContact(uid, friend.uid);
+        await ContactRepository(firestore).removeContact(uid, friend.uid);
 
-      final contactDoc = await firestore
-          .collection('users')
-          .doc(uid)
-          .collection('contacts')
-          .doc(friend.uid)
-          .get();
-      expect(contactDoc.data()?['uid'], friend.uid);
+        final contactDoc = await firestore
+            .collection('users')
+            .doc(uid)
+            .collection('contacts')
+            .doc(friend.uid)
+            .get();
+        expect(contactDoc.exists, isFalse);
+      });
+
+      test('does not throw when removing a contact that does not exist', () {
+        final contactRepository = ContactRepository(FakeFirebaseFirestore());
+
+        expect(contactRepository.removeContact(uid, 'missing'), completes);
+      });
     });
   });
 }
