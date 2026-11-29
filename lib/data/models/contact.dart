@@ -5,7 +5,8 @@ part 'contact.g.dart';
 
 @JsonSerializable()
 class Contact {
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  /// Used when updating contacts when user profile updates
+  @JsonKey(includeFromJson: false, includeToJson: true)
   String uid;
   late final String name;
   late final String? photoURL;

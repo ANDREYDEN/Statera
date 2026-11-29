@@ -16,3 +16,4 @@ description: Guidelines for reviewing new work. Run whenever the user asks to re
 - rank issues by severity (minor, medium, high)
 - print a summary of found issues for each severity in a table
 - list issues grouped by category, sorted by severity
+- only show top-5 issues per category
