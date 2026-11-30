@@ -22,6 +22,7 @@ class UserAvatar extends StatelessWidget {
   final bool loading;
   final String? extendedText;
   final TextStyle? extendedTextStyle;
+  final Widget? extendedWidget;
 
   UserAvatar({
     Key? key,
@@ -40,6 +41,7 @@ class UserAvatar extends StatelessWidget {
     this.loading = false,
     this.extendedText,
     this.extendedTextStyle,
+    this.extendedWidget,
   }) : super(key: key);
 
   String get firstLetter {
@@ -80,7 +82,7 @@ class UserAvatar extends StatelessWidget {
             children: [
               Stack(
                 children: [
-                  if (extendedText != null)
+                  if (extendedText != null || extendedWidget != null)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(dimension),
                       child: Container(
@@ -96,16 +98,20 @@ class UserAvatar extends StatelessWidget {
                             ),
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: Spacing.xs_5,
+                                horizontal: Spacing.m_10,
                               ),
-                              child: Text(
-                                extendedText!,
-                                style: (extendedTextStyle ?? TextStyle())
-                                    .copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSecondary,
-                                    ),
+                              child: DefaultTextStyle.merge(
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSecondary,
+                                ),
+                                child: extendedWidget != null
+                                    ? extendedWidget!
+                                    : Text(
+                                        extendedText!,
+                                        style: extendedTextStyle,
+                                      ),
                               ),
                             ),
                           ],
