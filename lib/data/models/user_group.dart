@@ -32,13 +32,15 @@ class UserGroup {
     archived = true;
   }
 
-  double getDebt(DebtDirection debtDirection, String uid) {
+  double getDebt(DebtDirection debtDirection, String uid, {String? toUid}) {
     final balanceRef = balance;
     if (balanceRef == null || !balanceRef.containsKey(uid)) {
       return 0;
     }
 
-    return balanceRef[uid]!.values
+    return balanceRef[uid]!.entries
+        .where((e) => toUid == null || e.key == toUid)
+        .map((e) => e.value)
         .where((v) => (v > 0) ^ (debtDirection == DebtDirection.inward))
         .sum
         .abs();

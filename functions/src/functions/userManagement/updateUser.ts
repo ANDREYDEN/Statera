@@ -3,6 +3,7 @@ import * as admin from 'firebase-admin'
 import { auth } from 'firebase-admin'
 import { propertyChanged } from '../../utils'
 import { Group } from '../../types/group'
+import { batchWrite } from '../../utils/firestoreUtils'
 
 export async function updateUser(
   userId: string,
@@ -31,6 +32,12 @@ export async function updateUser(
     }
 
     try {
+      await updateUserInContacts(userId, newUserData)
+    } catch (e) {
+      console.error('Something went wrong while updating user in contacts', e)
+    }
+
+    try {
       await updateAuthUser(userId, newUserData)
     } catch (e) {
       console.error('Something went wrong while updating user in Auth', e)
@@ -45,7 +52,7 @@ async function updateUsersInGroups(userId: string, userData: UserData) {
     .where('memberIds', 'array-contains', userId)
     .get()
 
-  for (const groupDoc of groupsSnap.docs) {
+  await batchWrite(groupsSnap.docs, (batch, groupDoc) => {
     const members = (groupDoc.data() as Group).members.map((member) => {
       if (member.uid === userId) {
         return {
@@ -58,9 +65,27 @@ async function updateUsersInGroups(userId: string, userData: UserData) {
       return member
     })
 
-    await groupDoc.ref.update({ members })
-    console.log(`Updated user in group ${groupDoc.id}`)
-  }
+    batch.update(groupDoc.ref, { members })
+  })
+
+  console.log(`Updated user in ${groupsSnap.docs.length} groups`)
+}
+
+async function updateUserInContacts(userId: string, userData: UserData) {
+  const contactsSnap = await admin
+    .firestore()
+    .collectionGroup('contacts')
+    .where('uid', '==', userId)
+    .get()
+
+  await batchWrite(contactsSnap.docs, (batch, contactDoc) => {
+    batch.update(contactDoc.ref, {
+      name: userData.name,
+      photoURL: userData.photoURL ?? null,
+    })
+  })
+
+  console.log(`Updated user in ${contactsSnap.docs.length} contacts`)
 }
 
 async function updateAuthUser(userId: string, userData: UserData) {
