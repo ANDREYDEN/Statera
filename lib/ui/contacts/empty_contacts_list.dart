@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:statera/ui/contacts/add_contact_button.dart';
-import 'package:statera/ui/widgets/list_empty.dart';
+import 'package:statera/ui/styling/spacing.dart';
 
 class EmptyContactsList extends StatelessWidget {
   const EmptyContactsList({super.key});
@@ -10,10 +10,17 @@ class EmptyContactsList extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ListEmpty(
-          text: 'Start by adding a contact',
-          actions: [AddContactButton()],
-          direction: Axis.horizontal,
+        AddContactButton(),
+        SizedBox(width: Spacing.m_10),
+        SizedBox(
+          width: 250,
+          child: Text(
+            'Add contacts to resolve balances across shared groups',
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge!.copyWith(color: Colors.grey[400]),
+          ),
         ),
       ],
     );
