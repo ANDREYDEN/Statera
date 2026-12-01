@@ -4,9 +4,9 @@ export const MAX_BATCH_SIZE = 500
 
 /**
  * Executes a series of batch writes performing `operation` on every `item`.
- * @param items - items to operate on
- * @param operation - a callback that takes the individual item and a batch and performs the desired batch manipulation
- * @param db - firestore instance
+ * @param {T[]} items - items to operate on
+ * @param {function} operation - a callback that takes the individual item and a batch and performs the desired batch manipulation
+ * @param {firestore.Firestore} db - firestore instance
  */
 export async function batchWrite<T>(
   items: T[],
