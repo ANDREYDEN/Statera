@@ -10,7 +10,7 @@ import { defineSecret } from 'firebase-functions/params'
 import { onCall } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { analyzeReceipt } from './src/functions/analyzeReceipt'
-import { updateCurrencyRates } from './src/functions/currencies/updateCurrencyRates'
+import { updateCurrencies as updateCurrencyData } from './src/functions/currencies/updateCurrencies'
 import { deleteRelatedGroupData } from './src/functions/deleteRelatedGroupData'
 import { updateUserExpenses } from './src/functions/docSync/updateUserExpenses'
 import { updateUserGroupsWhenExpenseChanges } from './src/functions/docSync/updateUserGroupsWhenExpenseChanges'
@@ -26,7 +26,7 @@ require('firebase-functions/logger/compat')
 
 admin.initializeApp()
 
-const freeCurrencyApiKey = defineSecret('FREECURRENCYAPI_KEY')
+const currencyApiKey = defineSecret('CURRENCYAPI_KEY')
 
 export const setTimestampOnPaymentCreation = onDocumentCreated(
   'payments/{paymentId}',
@@ -149,9 +149,9 @@ export const updateCurrencies = onSchedule(
   {
     schedule: 'every day 00:00',
     timeZone: 'UTC',
-    secrets: [freeCurrencyApiKey],
+    secrets: [currencyApiKey],
   },
   async () => {
-    await updateCurrencyRates(freeCurrencyApiKey.value())
+    await updateCurrencyData(currencyApiKey.value())
   }
 )

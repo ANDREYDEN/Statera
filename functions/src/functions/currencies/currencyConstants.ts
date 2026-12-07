@@ -1,0 +1,17 @@
+export const MAJOR_CURRENCIES = [
+  'CAD',
+  'USD',
+  'EUR',
+  'GBP',
+  'JPY',
+  'AUD',
+  'CHF',
+  'CNY',
+  'HKD',
+  'SGD',
+  'INR',
+  'MXN',
+  'BRL',
+  'KRW',
+  'SEK',
+]

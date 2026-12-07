@@ -134,8 +134,7 @@ describe('updateUserGroupsWhenGroupChanges', () => {
       balance: {},
       members: [user],
       debtThreshold: 50,
-      currencyCode: 'EUR',
-      currencySign: '€',
+      currency: { code: 'EUR', sign: '€' },
     }
     const before = { id: groupId, exists: false, data: () => undefined }
     const after = firestore.makeDocumentSnapshot(newGroup, `groups/${groupId}`)
@@ -145,8 +144,7 @@ describe('updateUserGroupsWhenGroupChanges', () => {
 
     const userGroupDocRef = await admin.firestore().doc(`users/${user.uid}/groups/${groupId}`).get()
     const userGroup = userGroupDocRef.data() as UserGroup
-    expect(userGroup.currencyCode).toEqual('EUR')
-    expect(userGroup.currencySign).toEqual('€')
+    expect(userGroup.currency).toEqual({ code: 'EUR', sign: '€' })
   })
 
   it('deletes user group when a group is deleted', async () => {

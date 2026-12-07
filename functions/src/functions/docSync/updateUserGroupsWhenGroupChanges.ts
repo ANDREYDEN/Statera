@@ -81,7 +81,8 @@ export async function updateUserGroupsWhenGroupChanges(
 
 function getCurrencyFields(group: Group): Partial<UserGroup> {
   return {
-    ...(group.currencyCode && { currencyCode: group.currencyCode }),
-    ...(group.currencySign && { currencySign: group.currencySign }),
+    ...(group.currency && { currency: group.currency }),
+    ...(!group.currency &&
+      group.currencySign && { currencySign: group.currencySign }),
   }
 }
