@@ -1,7 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:statera/data/value_objects/profile_part.dart';
 import 'package:uuid/uuid.dart';
+import 'package:statera/data/value_objects/currency.dart';
 
 class CustomUser {
   late final String uid;
@@ -9,9 +9,7 @@ class CustomUser {
   late final String? photoURL;
   final String? paymentInfo;
 
-  /// ISO code of the currency that aggregated amounts are displayed in.
-  /// Only stored on the user document, so it is not part of [toFirestore].
-  final String? preferredCurrencyCode;
+  final Currency? preferredCurrency;
   // not part of the Firestore document
   final bool isActive;
 
@@ -20,12 +18,12 @@ class CustomUser {
     required this.name,
     this.photoURL,
     this.paymentInfo,
-    this.preferredCurrencyCode,
+    this.preferredCurrency,
   }) : isActive = true;
 
   CustomUser.fromUser(User user)
     : paymentInfo = null,
-      preferredCurrencyCode = null,
+      preferredCurrency = null,
       isActive = true {
     this.uid = user.uid;
     this.name = user.displayName ?? 'anonymous';
@@ -37,7 +35,7 @@ class CustomUser {
     String? uid,
     this.photoURL,
     this.paymentInfo,
-    this.preferredCurrencyCode,
+    this.preferredCurrency,
     this.isActive = true,
   }) {
     this.uid = uid ?? Uuid().v1();
@@ -49,7 +47,7 @@ class CustomUser {
       name = '',
       photoURL = null,
       paymentInfo = null,
-      preferredCurrencyCode = null,
+      preferredCurrency = null,
       isActive = false;
 
   List<ProfilePart> get profileParts => [
@@ -87,7 +85,9 @@ class CustomUser {
       name: data['name'] ?? 'anonymous',
       photoURL: data['photoURL'],
       paymentInfo: data['paymentInfo'],
-      preferredCurrencyCode: data['preferredCurrencyCode'],
+      preferredCurrency: data['preferredCurrency'] == null
+          ? null
+          : Currency.fromFirestore(data['preferredCurrency']),
     );
   }
 
@@ -97,6 +97,7 @@ class CustomUser {
       'name': name,
       'photoURL': photoURL,
       'paymentInfo': paymentInfo,
+      'preferredCurrency': preferredCurrency?.toJson(),
     };
   }
 }

@@ -28,6 +28,7 @@ class Group {
   /// }```
   late Map<String, Map<String, double>> balance;
   String? code;
+
   /// Default currency of the group. New expenses and payments inherit it.
   late Currency currency;
   String? inviteLink;
@@ -59,7 +60,7 @@ class Group {
       this.members = members;
       this.balance = balance ?? _createBalanceFromMembers(members);
     }
-    this.currency = currency ?? Currency.usd;
+    this.currency = currency ?? Currency.cad;
     this.debtThreshold = debtThreshold ?? kdefaultDebtThreshold;
     if (code == null) _generateCode();
     this._adminId = adminId;
@@ -273,8 +274,7 @@ class Group {
       'memberIds': members.map((x) => x.uid).toList(),
       'adminId': admin.uid,
       'balance': getFirestoreBalance(),
-      'currencyCode': currency.code,
-      'currencySign': currency.sign,
+      'currency': currency.toJson(),
       'inviteLink': inviteLink,
       'debtThreshold': debtThreshold,
       'defaultExpenseSettings': defaultExpenseSettings.toJson(),
@@ -301,8 +301,8 @@ class Group {
       code: map['code'],
       balance: mapBalance(map['balance']),
       currency: Currency.fromFirestore(
-        code: map['currencyCode'],
-        sign: map['currencySign'],
+        map['currency'],
+        legacySign: map['currencySign'],
       ),
       inviteLink: map['inviteLink'],
       debtThreshold: double.tryParse(map['debtThreshold'].toString()),

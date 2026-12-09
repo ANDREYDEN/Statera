@@ -26,9 +26,6 @@ class Expense {
   @FirestoreDateTimeConverter()
   DateTime? finalizedDate;
   ExpenseSettings settings;
-
-  /// Serialized manually as `currencyCode` and `currencySign`.
-  @JsonKey(includeFromJson: false, includeToJson: false)
   Currency currency;
 
   @JsonKey(includeFromJson: false, includeToJson: true)
@@ -49,7 +46,7 @@ class Expense {
        assigneeUids = assigneeUids ?? [authorUid],
        date = DateTime.now(),
        settings = settings ?? ExpenseSettings(),
-       currency = currency ?? Currency.usd;
+       currency = currency ?? Currency.cad;
 
   Expense.empty({String? groupId})
     : this(name: 'Empty', authorUid: '', groupId: groupId);
@@ -221,24 +218,14 @@ class Expense {
       ..items = other.items.map((item) => Item.from(item)).toList();
   }
 
-  static Expense fromJson(Map<String, dynamic> data) {
-    final currency = Currency.fromFirestore(
-      code: data['currencyCode'],
-      sign: data['currencySign'],
-    );
-    return _$ExpenseFromJson(data)..currency = currency;
-  }
+  static Expense fromJson(Map<String, dynamic> data) => _$ExpenseFromJson(data);
 
   static Expense fromSnapshot(DocumentSnapshot snap) {
     final data = snap.data() as Map<String, dynamic>;
     return fromJson(data)..id = snap.id;
   }
 
-  Map<String, dynamic> toJson() => {
-    ..._$ExpenseToJson(this),
-    'currencyCode': currency.code,
-    'currencySign': currency.sign,
-  };
+  Map<String, dynamic> toJson() => _$ExpenseToJson(this);
 
   @override
   bool operator ==(Object other) {

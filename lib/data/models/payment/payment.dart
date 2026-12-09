@@ -135,8 +135,7 @@ class Payment implements Comparable, Equatable {
     return {
       'groupId': groupId,
       'groupName': groupName,
-      'currencyCode': currency.code,
-      'currencySign': currency.sign,
+      'currency': currency.toJson(),
       'payerId': payerId,
       'receiverId': receiverId,
       'value': value,
@@ -158,10 +157,7 @@ class Payment implements Comparable, Equatable {
       id: doc.id,
       groupId: map['groupId'],
       groupName: map['groupName'] ?? 'Unknown group',
-      currency: Currency.fromFirestore(
-        code: map['currencyCode'],
-        sign: map['currencySign'],
-      ),
+      currency: Currency.fromFirestore(map['currency']),
       payerId: map['payerId'],
       receiverId: map['receiverId'],
       value: double.parse(map['value'].toString()),

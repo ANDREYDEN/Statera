@@ -458,25 +458,21 @@ void main() {
         final expense = Expense(
           name: 'foo',
           authorUid: authorUid,
-          currency: Currency.fromCode('EUR'),
+          currency: const Currency(code: 'EUR', sign: '€'),
         )..date = null;
 
         final json = expense.toJson();
         final firestoreExpense = Expense.fromJson(json);
 
-        expect(json['currencyCode'], 'EUR');
-        expect(json['currencySign'], '€');
+        expect(json['currency'], {'code': 'EUR', 'sign': '€'});
         expect(firestoreExpense.currency.code, 'EUR');
       });
 
-      test('defaults legacy expenses to USD', () {
-        final expense = Expense(name: 'foo', authorUid: authorUid)
-          ..date = null;
-        final json = expense.toJson()
-          ..remove('currencyCode')
-          ..remove('currencySign');
+      test('defaults legacy expenses to CAD', () {
+        final expense = Expense(name: 'foo', authorUid: authorUid)..date = null;
+        final json = expense.toJson()..remove('currency');
 
-        expect(Expense.fromJson(json).currency, Currency.usd);
+        expect(Expense.fromJson(json).currency, Currency.cad);
       });
     });
   });

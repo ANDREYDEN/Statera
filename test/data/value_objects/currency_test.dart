@@ -3,49 +3,69 @@ import 'package:statera/data/value_objects/currency.dart';
 
 void main() {
   group('Currency', () {
-    test('finds a currency by code', () {
-      expect(Currency.fromCode('EUR').sign, '€');
+    group('fromFirestore', () {
+      test('restores a nested currency map', () {
+        final currency = Currency.fromFirestore({'code': 'EUR', 'sign': '€'});
+
+        expect(currency.code, 'EUR');
+        expect(currency.sign, '€');
+      });
+
+      test('infers the code of a legacy record from its sign', () {
+        final currency = Currency.fromFirestore(null, legacySign: '€');
+
+        expect(currency.code, 'EUR');
+        expect(currency.sign, '€');
+      });
+
+      test('keeps an unknown legacy sign and defaults to CAD', () {
+        final currency = Currency.fromFirestore(null, legacySign: 'X');
+
+        expect(currency.code, 'CAD');
+        expect(currency.sign, 'X');
+      });
+
+      test('falls back to the code when the sign is missing', () {
+        expect(Currency.fromFirestore({'code': 'CHF'}).sign, 'CHF');
+      });
+
+      test('defaults to CAD for records without currency info', () {
+        expect(Currency.fromFirestore(null), Currency.cad);
+      });
     });
 
-    test('defaults to USD for unknown or missing codes', () {
-      expect(Currency.fromCode('XXX'), Currency.usd);
-      expect(Currency.fromCode(null), Currency.usd);
-    });
-
-    test('maps legacy signs to currencies', () {
-      expect(Currency.fromSign('£').code, 'GBP');
-      expect(Currency.fromSign('\$').code, 'USD');
-      expect(Currency.fromSign('?').code, 'USD');
-    });
-
-    test('restores a currency from a record with a code and a sign', () {
-      final currency = Currency.fromFirestore(code: 'EUR', sign: '€');
+    test('parses a document from the currencies collection', () {
+      final currency = Currency.fromJson({
+        'code': 'EUR',
+        'name': 'Euro',
+        'sign': '€',
+        'rate': 0.9,
+      });
 
       expect(currency.code, 'EUR');
-      expect(currency.sign, '€');
       expect(currency.name, 'Euro');
-    });
-
-    test('restores a legacy record that only has a sign', () {
-      final currency = Currency.fromFirestore(sign: '€');
-
-      expect(currency.code, 'EUR');
       expect(currency.sign, '€');
     });
 
-    test('keeps a custom legacy sign for display', () {
-      final currency = Currency.fromFirestore(sign: 'X');
+    test('prefers the nested map over a legacy sign', () {
+      final currency = Currency.fromFirestore({
+        'code': 'EUR',
+        'sign': '€',
+      }, legacySign: '\$');
 
-      expect(currency.code, 'USD');
-      expect(currency.sign, 'X');
+      expect(currency, const Currency(code: 'EUR', sign: '€'));
     });
 
-    test('defaults to USD for records without currency info', () {
-      expect(Currency.fromFirestore(), Currency.usd);
+    test('writes a nested currency map', () {
+      const eur = Currency(code: 'EUR', sign: '€');
+
+      expect(eur.toJson(), {'code': 'EUR', 'sign': '€'});
     });
 
     test('renders a price', () {
-      expect(Currency.fromCode('EUR').render(3.5), '€3.50');
+      const eur = Currency(code: 'EUR', sign: '€');
+
+      expect(eur.render(3.5), '€3.50');
     });
   });
 }

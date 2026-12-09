@@ -23,7 +23,7 @@ class UserGroup {
     this.pinned = false,
     this.balance,
     Currency? currency,
-  }) : currency = currency ?? Currency.usd;
+  }) : currency = currency ?? Currency.cad;
 
   void toggleArchive() {
     if (archived) {
@@ -58,8 +58,7 @@ class UserGroup {
       'archived': archived,
       'pinned': pinned,
       'balance': balance,
-      'currencyCode': currency.code,
-      'currencySign': currency.sign,
+      'currency': currency.toJson(),
     };
   }
 
@@ -74,10 +73,7 @@ class UserGroup {
       archived: data['archived'] ?? false,
       pinned: data['pinned'] ?? false,
       balance: mapBalance(data['balance']),
-      currency: Currency.fromFirestore(
-        code: data['currencyCode'],
-        sign: data['currencySign'],
-      ),
+      currency: Currency.fromFirestore(data['currency']),
     );
   }
 
