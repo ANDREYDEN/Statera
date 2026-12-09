@@ -14,7 +14,7 @@ service cloud.firestore {
     	allow update: if isGroupMember() && fieldsChanged(['balance']);
 
       // only authorize admins to change group settings
-    	allow update: if isGroupAdmin() && fieldsChanged(['name', 'currencyCode', 'currencySign', 'inviteLink', 'adminId', 'debtThreshold']);
+    	allow update: if isGroupAdmin() && fieldsChanged(['name', 'currency', 'currencySign', 'inviteLink', 'adminId', 'debtThreshold']);
 
       // only authorize admins to delete a group
       allow delete: if isGroupAdmin()
