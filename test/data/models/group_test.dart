@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/models/models.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 void main() {
   const mockUserId = '145';
@@ -292,7 +292,7 @@ void main() {
 
     test('writes the currency as a nested map', () {
       final group = Group.empty(members: [mockUser])
-        ..currency = const Currency(code: 'EUR', sign: '€');
+        ..currency = const CurrencyInfo(code: 'EUR', sign: '€');
 
       final firestoreData = group.toFirestore();
 
@@ -312,7 +312,7 @@ void main() {
     test('defaults to CAD when the document has no currency', () {
       final group = Group.fromFirestore({'name': 'Foo'}, id: 'foo');
 
-      expect(group.currency, Currency.cad);
+      expect(group.currency, CurrencyInfo.cad);
     });
   });
 }

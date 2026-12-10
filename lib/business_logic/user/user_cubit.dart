@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mockito/annotations.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/services.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 part 'user_state.dart';
 
@@ -52,10 +53,10 @@ class UserCubit extends Cubit<UserState> {
     _userRepository.updateUser(uid: uid, paymentInfo: newPaymentInfo);
   }
 
-  Future<void> updatePreferredCurrency(String uid, String? currencyCode) {
+  Future<void> updatePreferredCurrency(String uid, CurrencyInfo? currency) {
     return _userRepository.updatePreferredCurrency(
       uid: uid,
-      currencyCode: currencyCode,
+      currency: currency,
     );
   }
 

@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:statera/data/value_objects/profile_part.dart';
 import 'package:uuid/uuid.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 class CustomUser {
   late final String uid;
@@ -9,7 +9,7 @@ class CustomUser {
   late final String? photoURL;
   final String? paymentInfo;
 
-  final Currency? preferredCurrency;
+  final CurrencyInfo? preferredCurrency;
   // not part of the Firestore document
   final bool isActive;
 
@@ -87,7 +87,7 @@ class CustomUser {
       paymentInfo: data['paymentInfo'],
       preferredCurrency: data['preferredCurrency'] == null
           ? null
-          : Currency.fromFirestore(data['preferredCurrency']),
+          : CurrencyInfo.fromFirestore(data['preferredCurrency']),
     );
   }
 

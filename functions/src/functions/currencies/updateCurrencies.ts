@@ -5,16 +5,15 @@ import {
   CurrencyInfo,
   LatestRatesResponse,
 } from './currencyTypes'
-import { MAJOR_CURRENCIES } from './currencyConstants'
+import { BASE_CURRENCY, MAJOR_CURRENCIES } from './currencyConstants'
 import { getSearchTerms } from './currencyUtils'
 
 const API_URL = 'https://api.currencyapi.com/v3'
-export const BASE_CURRENCY = 'USD'
 const MAX_BATCH_SIZE = 400
 
 
 /**
- * Fetches fiat currencies and their latest USD-based rates from
+ * Fetches fiat currencies and their latest rates relative to {@link BASE_CURRENCY} from
  * currencyapi.com and stores each one in `currencies/{code}`, with a daily
  * snapshot of its rate in `currencies/{code}/rates/{YYYY-MM-DD}`.
  * @param {string} apiKey currencyapi.com API key.

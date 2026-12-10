@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/models/models.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 void main() {
   group('Expense', () {
@@ -458,7 +458,7 @@ void main() {
         final expense = Expense(
           name: 'foo',
           authorUid: authorUid,
-          currency: const Currency(code: 'EUR', sign: '€'),
+          currency: const CurrencyInfo(code: 'EUR', sign: '€'),
         )..date = null;
 
         final json = expense.toJson();
@@ -472,7 +472,7 @@ void main() {
         final expense = Expense(name: 'foo', authorUid: authorUid)..date = null;
         final json = expense.toJson()..remove('currency');
 
-        expect(Expense.fromJson(json).currency, Currency.cad);
+        expect(Expense.fromJson(json).currency, CurrencyInfo.cad);
       });
     });
   });

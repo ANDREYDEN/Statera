@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/services/services.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 main() {
   group('UserRepository', () {
@@ -53,26 +54,26 @@ main() {
 
         await userRepository.updatePreferredCurrency(
           uid: 'uid',
-          currencyCode: 'EUR',
+          currency: const CurrencyInfo(code: 'EUR', sign: '€'),
         );
 
         final user = await userRepository.getUser('uid');
-        expect(user.preferredCurrencyCode, 'EUR');
+        expect(user.preferredCurrency, const CurrencyInfo(code: 'EUR', sign: '€'));
       });
 
       test('removes the preferred currency', () async {
         await firestore.collection('users').doc('uid').set({
           'name': 'John',
-          'preferredCurrencyCode': 'EUR',
+          'preferredCurrency': {'code': 'EUR', 'sign': '€'},
         });
 
         await userRepository.updatePreferredCurrency(
           uid: 'uid',
-          currencyCode: null,
+          currency: null,
         );
 
         final userDoc = await firestore.collection('users').doc('uid').get();
-        expect(userDoc.data()!.containsKey('preferredCurrencyCode'), isFalse);
+        expect(userDoc.data()!['preferredCurrency'], isNull);
       });
     });
   });

@@ -1,25 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/value_objects/aggregated_debt.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/data/value_objects/exchange_rates.dart';
 
-final eur = Currency.fromCode('EUR');
-const rates = ExchangeRates(base: 'USD', rates: {'EUR': 0.5});
+const eur = CurrencyInfo(code: 'EUR', sign: '€');
+const rates = ExchangeRates({'EUR': 0.5});
 
 void main() {
   group('AggregatedDebt', () {
     group('resolveCurrency', () {
       test('uses the preferred currency if there is one', () {
         final currency = AggregatedDebt.resolveCurrency([
-          (currency: Currency.usd, amount: 10),
-        ], preferredCurrencyCode: 'EUR');
+          (currency: CurrencyInfo.cad, amount: 10),
+        ], preferredCurrency: eur);
 
         expect(currency, eur);
       });
 
       test('uses the most common currency otherwise', () {
         final currency = AggregatedDebt.resolveCurrency([
-          (currency: Currency.usd, amount: 10),
+          (currency: CurrencyInfo.cad, amount: 10),
           (currency: eur, amount: 10),
           (currency: eur, amount: 10),
         ]);
@@ -27,8 +27,8 @@ void main() {
         expect(currency, eur);
       });
 
-      test('defaults to USD without any debt', () {
-        expect(AggregatedDebt.resolveCurrency([]), Currency.usd);
+      test('defaults to CAD without any debt', () {
+        expect(AggregatedDebt.resolveCurrency([]), CurrencyInfo.cad);
       });
     });
 
@@ -42,7 +42,7 @@ void main() {
       test('ignores settled debt in other currencies', () {
         final parts = [
           (currency: eur, amount: 10.0),
-          (currency: Currency.usd, amount: 0.0),
+          (currency: CurrencyInfo.cad, amount: 0.0),
         ];
 
         expect(AggregatedDebt.needsConversion(parts, eur), isFalse);
@@ -51,7 +51,7 @@ void main() {
       test('is true when some debt is in another currency', () {
         final parts = [
           (currency: eur, amount: 10.0),
-          (currency: Currency.usd, amount: 5.0),
+          (currency: CurrencyInfo.cad, amount: 5.0),
         ];
 
         expect(AggregatedDebt.needsConversion(parts, eur), isTrue);
@@ -72,10 +72,7 @@ void main() {
 
       test('converts debt in other currencies', () {
         final debt = AggregatedDebt.from(
-          [
-            (currency: eur, amount: 10),
-            (currency: Currency.usd, amount: 10),
-          ],
+          [(currency: eur, amount: 10), (currency: CurrencyInfo.cad, amount: 10)],
           currency: eur,
           rates: rates,
         );
@@ -88,7 +85,7 @@ void main() {
       test('requires rates to convert debt', () {
         expect(
           () => AggregatedDebt.from([
-            (currency: Currency.usd, amount: 10),
+            (currency: CurrencyInfo.cad, amount: 10),
           ], currency: eur),
           throwsArgumentError,
         );

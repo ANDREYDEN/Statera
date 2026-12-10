@@ -2,7 +2,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/services.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 main() {
   group('GroupRepository', () {
@@ -88,7 +88,7 @@ main() {
             code: 'bar',
             adminId: admin.uid,
             members: [admin],
-            currency: Currency.fromCode('EUR'),
+            currency: const CurrencyInfo(code: 'EUR', sign: '€'),
           ),
         );
 
@@ -101,8 +101,7 @@ main() {
             .collection('expenses')
             .doc(expenseId)
             .get();
-        expect(expenseDoc.data()!['currencyCode'], 'EUR');
-        expect(expenseDoc.data()!['currencySign'], '€');
+        expect(expenseDoc.data()!['currency'], {'code': 'EUR', 'sign': '€'});
       });
     });
   });

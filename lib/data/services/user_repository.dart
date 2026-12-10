@@ -5,6 +5,7 @@ import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/firestore.dart';
 import 'package:statera/data/value_objects/aggregated_debt.dart';
 import 'package:statera/utils/utils.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 @GenerateNiceMocks([MockSpec<UserRepository>()])
 class UserRepository extends Firestore {
@@ -49,14 +50,12 @@ class UserRepository extends Firestore {
     await usersCollection.doc(uid).update(newUserData);
   }
 
-  /// Sets the currency that aggregated amounts are displayed in.
-  /// A null [currencyCode] removes the preference.
   Future<void> updatePreferredCurrency({
     required String uid,
-    required String? currencyCode,
+    required CurrencyInfo? currency,
   }) async {
     await usersCollection.doc(uid).update({
-      'preferredCurrencyCode': currencyCode ?? FieldValue.delete(),
+      'preferredCurrency': currency?.toJson(),
     });
   }
 

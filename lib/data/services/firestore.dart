@@ -21,8 +21,13 @@ class Firestore {
   CollectionReference get paymentsCollection =>
       firestore.collection('payments');
 
-  CollectionReference<Map<String, dynamic>> get currenciesCollection =>
-      firestore.collection('currencies');
+  CollectionReference<Currency> get currenciesCollection => firestore
+      .collection('currencies')
+      .withConverter<Currency>(
+        fromFirestore: (snapshot, _) => Currency.fromJson(snapshot.data()!),
+        toFirestore: (currency, _) =>
+            throw UnsupportedError('Currencies are read-only'),
+      );
 
   CollectionReference<CustomUser> get usersCollection => firestore
       .collection('users')

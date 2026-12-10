@@ -15,9 +15,9 @@ const CURRENCIES_RESPONSE = {
   },
 }
 const LATEST_RESPONSE = {
-  meta: { last_updated_at: '2026-11-24T23:59:59Z', base_currency: 'USD' },
+  meta: { last_updated_at: '2026-11-24T23:59:59Z', base_currency: 'CAD' },
   data: {
-    USD: { code: 'USD', value: 1 },
+    USD: { code: 'USD', value: 0.72 },
     EUR: { code: 'EUR', value: 0.9 },
     AED: { code: 'AED', value: 3.67 },
   },

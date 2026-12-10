@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/utils/mapping_utils.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/data/value_objects/redirect.dart';
 import 'package:statera/utils/helpers.dart';
 
@@ -30,7 +30,7 @@ class Group {
   String? code;
 
   /// Default currency of the group. New expenses and payments inherit it.
-  late Currency currency;
+  late CurrencyInfo currency;
   String? inviteLink;
   late double debtThreshold;
   late ExpenseSettings defaultExpenseSettings;
@@ -47,7 +47,7 @@ class Group {
     List<CustomUser>? members,
     String? adminId,
     Map<String, Map<String, double>>? balance,
-    Currency? currency,
+    CurrencyInfo? currency,
     this.inviteLink,
     double? debtThreshold,
     ExpenseSettings? defaultExpenseSettings,
@@ -60,7 +60,7 @@ class Group {
       this.members = members;
       this.balance = balance ?? _createBalanceFromMembers(members);
     }
-    this.currency = currency ?? Currency.cad;
+    this.currency = currency ?? CurrencyInfo.cad;
     this.debtThreshold = debtThreshold ?? kdefaultDebtThreshold;
     if (code == null) _generateCode();
     this._adminId = adminId;
@@ -300,7 +300,7 @@ class Group {
       adminId: map['adminId'],
       code: map['code'],
       balance: mapBalance(map['balance']),
-      currency: Currency.fromFirestore(
+      currency: CurrencyInfo.fromFirestore(
         map['currency'],
         legacySign: map['currencySign'],
       ),

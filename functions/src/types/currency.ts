@@ -4,7 +4,7 @@ export type Currency = {
   code: string
   name: string
   sign: string
-  /** Amount of this currency that equals one US dollar */
+  /** Amount of this currency that equals one unit of `BASE_CURRENCY` */
   rate: number
   /** Lowercase prefixes of the code and name used to search currencies */
   searchTerms: string[]

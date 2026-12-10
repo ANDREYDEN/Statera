@@ -1,34 +1,34 @@
 import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'currency.g.dart';
+part 'currency_info.g.dart';
 
 @JsonSerializable()
-class Currency extends Equatable {
+class CurrencyInfo extends Equatable {
   final String code;
 
+  /// Falls back to the [code] when a record has no sign.
   @JsonKey(readValue: _fallBackToCode)
   final String sign;
 
-  @JsonKey(includeToJson: false)
-  final String? name;
+  const CurrencyInfo({required this.code, required this.sign});
 
-  const Currency({required this.code, required this.sign, this.name});
-
-  static const cad = Currency(code: 'CAD', sign: '\$', name: 'Canadian Dollar');
+  static const cad = CurrencyInfo(code: 'CAD', sign: '\$');
 
   static const _legacySignCodes = {'\$': 'CAD', '€': 'EUR'};
 
-  factory Currency.fromJson(Map<String, dynamic> json) =>
-      _$CurrencyFromJson(json);
+  factory CurrencyInfo.fromJson(Map<String, dynamic> json) =>
+      _$CurrencyInfoFromJson(json);
 
   /// Parses the nested `currency` map of a Firestore record. Older records
   /// only have a top-level `currencySign`, passed as [legacySign].
-  static Currency fromFirestore(Object? data, {String? legacySign}) {
-    if (data is Map) return Currency.fromJson(Map<String, dynamic>.from(data));
+  static CurrencyInfo fromFirestore(Object? data, {String? legacySign}) {
+    if (data is Map) {
+      return CurrencyInfo.fromJson(Map<String, dynamic>.from(data));
+    }
 
     if (legacySign != null) {
-      return Currency(
+      return CurrencyInfo(
         code: _legacySignCodes[legacySign] ?? cad.code,
         sign: legacySign,
       );
@@ -37,7 +37,7 @@ class Currency extends Equatable {
     return cad;
   }
 
-  Map<String, dynamic> toJson() => _$CurrencyToJson(this);
+  Map<String, dynamic> toJson() => _$CurrencyInfoToJson(this);
 
   String render(double value) => '$sign${value.toStringAsFixed(2)}';
 

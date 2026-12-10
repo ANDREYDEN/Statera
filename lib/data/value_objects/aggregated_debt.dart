@@ -1,13 +1,13 @@
 import 'package:collection/collection.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/data/value_objects/exchange_rates.dart';
 
 /// Debt in a single group, in the currency of that group.
-typedef DebtPart = ({Currency currency, double amount});
+typedef DebtPart = ({CurrencyInfo currency, double amount});
 
 /// Debt across several groups, expressed in a single [currency].
 class AggregatedDebt {
-  final Currency currency;
+  final CurrencyInfo currency;
   final double amount;
 
   /// Whether some of the debt was converted from another currency, which
@@ -20,16 +20,14 @@ class AggregatedDebt {
     this.isConverted = false,
   });
 
-  /// Uses the [preferredCurrencyCode] if the user has one, otherwise the
+  /// Uses the [preferredCurrency] if the user has one, otherwise the
   /// currency that most of the [parts] are in.
-  static Currency resolveCurrency(
+  static CurrencyInfo resolveCurrency(
     List<DebtPart> parts, {
-    String? preferredCurrencyCode,
+    CurrencyInfo? preferredCurrency,
   }) {
-    if (preferredCurrencyCode != null) {
-      return Currency.fromCode(preferredCurrencyCode);
-    }
-    if (parts.isEmpty) return Currency.usd;
+    if (preferredCurrency != null) return preferredCurrency;
+    if (parts.isEmpty) return CurrencyInfo.cad;
 
     final partsByCode = groupBy(parts, (DebtPart part) => part.currency.code);
     final mostCommonParts = partsByCode.values.reduce(
@@ -39,7 +37,7 @@ class AggregatedDebt {
   }
 
   /// Whether any non-zero part is in a currency other than [currency].
-  static bool needsConversion(List<DebtPart> parts, Currency currency) {
+  static bool needsConversion(List<DebtPart> parts, CurrencyInfo currency) {
     return parts.any(
       (part) => part.amount != 0 && part.currency.code != currency.code,
     );
@@ -48,7 +46,7 @@ class AggregatedDebt {
   /// Sums the [parts] in [currency], converting them with [rates] if needed.
   static AggregatedDebt from(
     List<DebtPart> parts, {
-    required Currency currency,
+    required CurrencyInfo currency,
     ExchangeRates? rates,
   }) {
     final isConverted = needsConversion(parts, currency);

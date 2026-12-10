@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/models/custom_user.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 void main() {
   group('CustomUser', () {
@@ -8,7 +8,7 @@ void main() {
       final user = CustomUser(
         uid: 'foo',
         name: 'Foo',
-        preferredCurrency: const Currency(code: 'EUR', sign: '€'),
+        preferredCurrency: const CurrencyInfo(code: 'EUR', sign: '€'),
       );
 
       expect(user.toFirestore()['preferredCurrency'], {
@@ -23,7 +23,7 @@ void main() {
         'preferredCurrency': {'code': 'EUR', 'sign': '€'},
       }, uid: 'foo');
 
-      expect(user.preferredCurrency, const Currency(code: 'EUR', sign: '€'));
+      expect(user.preferredCurrency, const CurrencyInfo(code: 'EUR', sign: '€'));
     });
 
     test('has no preferred currency by default', () {

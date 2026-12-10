@@ -3,13 +3,13 @@ import 'package:equatable/equatable.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/models/payment/payment_expense_info.dart';
 import 'package:statera/data/models/payment/payment_redirect_info.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 class Payment implements Comparable, Equatable {
   String? id;
   String? groupId;
   String groupName;
-  Currency currency;
+  CurrencyInfo currency;
   String payerId;
   String receiverId;
   double value;
@@ -46,7 +46,7 @@ class Payment implements Comparable, Equatable {
     required String receiverId,
     required double? oldAuthorBalance,
     required String groupName,
-    required Currency currency,
+    required CurrencyInfo currency,
   }) : id = null,
        groupId = expense.groupId,
        groupName = groupName,
@@ -67,7 +67,7 @@ class Payment implements Comparable, Equatable {
     required String payerId,
     required double? oldPayerBalance,
     required String groupName,
-    required Currency currency,
+    required CurrencyInfo currency,
   }) : id = null,
        groupId = expense.groupId,
        groupName = groupName,
@@ -86,7 +86,7 @@ class Payment implements Comparable, Equatable {
   Payment.fromRedirect({
     required String groupId,
     required String groupName,
-    required Currency currency,
+    required CurrencyInfo currency,
     required String authorId,
     required String payerId,
     required String receiverId,
@@ -157,7 +157,7 @@ class Payment implements Comparable, Equatable {
       id: doc.id,
       groupId: map['groupId'],
       groupName: map['groupName'] ?? 'Unknown group',
-      currency: Currency.fromFirestore(map['currency']),
+      currency: CurrencyInfo.fromFirestore(map['currency']),
       payerId: map['payerId'],
       receiverId: map['receiverId'],
       value: double.parse(map['value'].toString()),
