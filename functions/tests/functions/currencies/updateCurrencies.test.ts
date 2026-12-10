@@ -1,6 +1,6 @@
 import * as admin from 'firebase-admin'
 import { updateCurrencies } from '../../../src/functions/currencies/updateCurrencies'
-import { Currency, CurrencyRate } from '../../../src/types/currency'
+import { Currency, RateHistory } from '../../../src/types/currency'
 import { deleteAllData } from '../../testUtils'
 
 admin.initializeApp()
@@ -38,19 +38,23 @@ describe('updateCurrencies', () => {
     expect(eur.searchTerms).toEqual(expect.arrayContaining(['e', 'eu', 'eur']))
   })
 
-  it('stores a daily snapshot of each rate', async () => {
+  it('adds the latest rate to the history', async () => {
     const fetchFn = mockFetch(CURRENCIES_RESPONSE, LATEST_RESPONSE)
 
     await updateCurrencies(API_KEY, fetchFn, NOW)
 
-    const doc = await admin
-      .firestore()
-      .doc('currencies/EUR/rates/2026-11-25')
-      .get()
-    expect(doc.data() as CurrencyRate).toEqual({
-      date: '2026-11-25',
-      rate: 0.9,
-    })
+    const eur = await getCurrency('EUR')
+    expect(eur.history).toEqual({ '2026-11-25': 0.9 })
+  })
+
+  it('keeps the history from previous days', async () => {
+    await seedHistory('EUR', { '2026-11-24': 0.8 })
+    const fetchFn = mockFetch(CURRENCIES_RESPONSE, LATEST_RESPONSE)
+
+    await updateCurrencies(API_KEY, fetchFn, NOW)
+
+    const eur = await getCurrency('EUR')
+    expect(eur.history).toEqual({ '2026-11-24': 0.8, '2026-11-25': 0.9 })
   })
 
   it('sortOrders major currencies first', async () => {
@@ -63,6 +67,27 @@ describe('updateCurrencies', () => {
     const aed = await getCurrency('AED')
     expect(usd.sortOrder).toBeLessThan(eur.sortOrder)
     expect(eur.sortOrder).toBeLessThan(aed.sortOrder)
+  })
+
+  it('drops rates older than 7 days from the history', async () => {
+    await seedHistory('EUR', { '2026-11-17': 0.7, '2026-11-18': 0.8 })
+    const fetchFn = mockFetch(CURRENCIES_RESPONSE, LATEST_RESPONSE)
+
+    await updateCurrencies(API_KEY, fetchFn, NOW)
+
+    const eur = await getCurrency('EUR')
+    expect(eur.history).toEqual({ '2026-11-18': 0.8, '2026-11-25': 0.9 })
+  })
+
+  it('does not change the history when a request fails', async () => {
+    await seedHistory('EUR', { '2026-11-01': 0.7 })
+    const fetchFn = mockFetch(CURRENCIES_RESPONSE, LATEST_RESPONSE)
+    fetchFn.mockResolvedValueOnce(errorResponse())
+
+    await expect(updateCurrencies(API_KEY, fetchFn, NOW)).rejects.toThrow()
+
+    const eur = await getCurrency('EUR')
+    expect(eur.history).toEqual({ '2026-11-01': 0.7 })
   })
 
   it('does not store anything when a request fails', async () => {
@@ -84,6 +109,10 @@ describe('updateCurrencies', () => {
     expect(docs.empty).toBe(true)
   })
 })
+
+async function seedHistory(code: string, history: RateHistory) {
+  await admin.firestore().doc(`currencies/${code}`).set({ code, history })
+}
 
 async function getCurrency(code: string): Promise<Currency> {
   const doc = await admin.firestore().doc(`currencies/${code}`).get()

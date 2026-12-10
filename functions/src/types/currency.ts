@@ -9,16 +9,9 @@ export type Currency = {
   /** Lowercase prefixes of the code and name used to search currencies */
   searchTerms: string[]
   sortOrder: number
+  /** Daily rates of the last `RATE_HISTORY_DAYS` days, keyed by `YYYY-MM-DD` */
+  history: RateHistory
   updatedAt: firestore.Timestamp
 }
 
-export type RecordCurrency = {
-  code: string
-  sign: string
-}
-
-/** Document in `currencies/{code}/rates/{YYYY-MM-DD}` */
-export type CurrencyRate = {
-  date: string
-  rate: number
-}
+export type RateHistory = { [date: string]: number }

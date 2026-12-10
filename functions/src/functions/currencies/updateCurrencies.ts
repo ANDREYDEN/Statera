@@ -1,5 +1,5 @@
 import * as admin from 'firebase-admin'
-import { Currency, CurrencyRate } from '../../types/currency'
+import { Currency, RateHistory } from '../../types/currency'
 import {
   CurrenciesResponse,
   CurrencyInfo,
@@ -7,15 +7,17 @@ import {
 } from './currencyTypes'
 import { BASE_CURRENCY, MAJOR_CURRENCIES } from './currencyConstants'
 import { getSearchTerms } from './currencyUtils'
+import { batchWrite } from '../../utils/firestoreUtils'
 
 const API_URL = 'https://api.currencyapi.com/v3'
-const MAX_BATCH_SIZE = 400
 
+export const RATE_HISTORY_DAYS = 7
+const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * Fetches fiat currencies and their latest rates relative to {@link BASE_CURRENCY} from
- * currencyapi.com and stores each one in `currencies/{code}`, with a daily
- * snapshot of its rate in `currencies/{code}/rates/{YYYY-MM-DD}`.
+ * currencyapi.com and stores each one in `currencies/{code}`.
+ * {@link RATE_HISTORY_DAYS} days.
  * @param {string} apiKey currencyapi.com API key.
  * @param {Function} fetchFn Fetch implementation, injectable for tests.
  * @param {Date} now Timestamp used for `updatedAt` and the snapshot date.
@@ -35,23 +37,50 @@ export async function updateCurrencies(
     ),
   ])
 
-  const updatedAt = admin.firestore.Timestamp.fromDate(now)
-  const currencies = Object.values(infos.data ?? {})
-    .filter((info) => rates.data?.[info.code] !== undefined)
-    .map((info) => toCurrency(info, rates.data[info.code].value, updatedAt))
-  if (currencies.length === 0) throw new Error('No currencies to store')
+  const supportedInfos = Object.values(infos.data ?? {}).filter(
+    (info) => rates.data?.[info.code] !== undefined
+  )
+  if (supportedInfos.length === 0) throw new Error('No currencies to store')
 
-  const date = now.toISOString().slice(0, 10)
-  await saveCurrencies(currencies, date)
+  const historyByCode = await getHistoryByCode()
+  const currencies = supportedInfos.map((info) => {
+    const rate = rates.data[info.code].value
+    const history = updateHistory(historyByCode[info.code], rate, now)
+    return toCurrency(info, rate, history, now)
+  })
+  await saveCurrencies(currencies)
 
-  console.log(`Stored ${currencies.length} currencies for ${date}`)
+  console.log(`Stored ${currencies.length} currencies`)
   return currencies
+}
+
+async function getHistoryByCode(): Promise<Record<string, RateHistory>> {
+  const snap = await admin.firestore().collection('currencies').get()
+  return Object.fromEntries(
+    snap.docs.map((doc) => [doc.id, (doc.data() as Currency).history ?? {}])
+  )
+}
+
+function updateHistory(
+  history: RateHistory | undefined,
+  rate: number,
+  now: Date
+): RateHistory {
+  const cutoff = toDateString(
+    new Date(now.getTime() - RATE_HISTORY_DAYS * DAY_MS)
+  )
+  const keptEntries = Object.entries(history ?? {}).filter(
+    ([date]) => date >= cutoff
+  )
+
+  return { ...Object.fromEntries(keptEntries), [toDateString(now)]: rate }
 }
 
 function toCurrency(
   info: CurrencyInfo,
   rate: number,
-  updatedAt: admin.firestore.Timestamp
+  history: RateHistory,
+  now: Date
 ): Currency {
   const majorIndex = MAJOR_CURRENCIES.indexOf(info.code)
 
@@ -62,7 +91,8 @@ function toCurrency(
     rate,
     searchTerms: getSearchTerms(info.code, info.name),
     sortOrder: majorIndex === -1 ? 1000 : majorIndex,
-    updatedAt,
+    history,
+    updatedAt: admin.firestore.Timestamp.fromDate(now),
   }
 }
 
@@ -82,22 +112,13 @@ async function fetchFromApi<T>(
   return (await response.json()) as T
 }
 
-async function saveCurrencies(currencies: Currency[], date: string) {
+async function saveCurrencies(currencies: Currency[]) {
   const collection = admin.firestore().collection('currencies')
-  const writes = currencies.flatMap((currency) => {
-    const currencyRef = collection.doc(currency.code)
-    const rate: CurrencyRate = { date, rate: currency.rate }
-    return [
-      { ref: currencyRef, data: currency },
-      { ref: currencyRef.collection('rates').doc(date), data: rate },
-    ]
-  })
+  await batchWrite(currencies, (batch, currency) =>
+    batch.set(collection.doc(currency.code), currency)
+  )
+}
 
-  for (let i = 0; i < writes.length; i += MAX_BATCH_SIZE) {
-    const batch = admin.firestore().batch()
-    for (const write of writes.slice(i, i + MAX_BATCH_SIZE)) {
-      batch.set(write.ref, write.data)
-    }
-    await batch.commit()
-  }
+function toDateString(date: Date): string {
+  return date.toISOString().slice(0, 10)
 }
