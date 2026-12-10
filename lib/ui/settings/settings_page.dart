@@ -5,9 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:statera/business_logic/auth/auth_bloc.dart';
 import 'package:statera/business_logic/layout/layout_state.dart';
 import 'package:statera/business_logic/user/user_cubit.dart';
-import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/services.dart';
-import 'package:statera/data/value_objects/currency.dart';
 import 'package:statera/ui/authentication/user_builder.dart';
 import 'package:statera/ui/settings/clear_preferences_button.dart';
 import 'package:statera/ui/settings/delete_account_button.dart';
@@ -134,10 +132,10 @@ class _SettingsPageState extends State<SettingsPage>
               PrimaryColorPicker(),
               CurrencyPicker(
                 label: 'Preferred Currency',
-                selected: _getPreferredCurrency(user),
+                selected: user.preferredCurrency,
                 automaticLabel: 'Automatic',
                 onChanged: (currency) {
-                  _userCubit.updatePreferredCurrency(user.uid, currency?.code);
+                  _userCubit.updatePreferredCurrency(user.uid, currency);
                 },
               ),
               SizedBox(height: 40),
@@ -153,10 +151,5 @@ class _SettingsPageState extends State<SettingsPage>
         },
       ),
     );
-  }
-
-  Currency? _getPreferredCurrency(CustomUser user) {
-    final code = user.preferredCurrencyCode;
-    return code == null ? null : Currency.fromCode(code);
   }
 }

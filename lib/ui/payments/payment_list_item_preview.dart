@@ -12,7 +12,7 @@ import 'package:statera/data/models/payment/payment_redirect_info.dart';
 import 'package:statera/data/services/auth_service.mocks.dart';
 import 'package:statera/data/services/group_repository.mocks.dart';
 import 'package:statera/data/services/services.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/ui/payments/payment_list_item.dart';
 import 'package:statera/utils/preview_helpers.dart';
 
@@ -55,7 +55,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -66,7 +66,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -81,7 +81,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -92,7 +92,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -104,7 +104,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -115,7 +115,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 50,
@@ -126,7 +126,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'b',
               receiverId: 'a',
               value: 30,
@@ -137,7 +137,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -149,7 +149,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'a',
               receiverId: 'b',
               value: 123,
@@ -161,7 +161,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'b',
               receiverId: 'a',
               value: 123,
@@ -173,7 +173,7 @@ class ListCover extends StatelessWidget {
             payment: Payment(
               groupId: 'asd',
               groupName: 'Example',
-              currency: Currency.usd,
+              currency: CurrencyInfo.cad,
               payerId: 'b',
               receiverId: 'a',
               value: 123,

@@ -1,8 +1,9 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/services.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/ui/group/settings/group_settings.dart';
 
 import '../../../helpers.dart';
@@ -13,7 +14,10 @@ void main() {
   group('Group currency setting', () {
     testWidgets('shows the current group currency', (tester) async {
       final firestore = FakeFirebaseFirestore();
-      await seedGroup(firestore, currency: Currency.fromCode('GBP'));
+      await seedGroup(
+        firestore,
+        currency: const CurrencyInfo(code: 'GBP', sign: '£'),
+      );
 
       await pumpGroupSettings(tester, firestore);
 
@@ -22,7 +26,8 @@ void main() {
 
     testWidgets('changes the group currency', (tester) async {
       final firestore = FakeFirebaseFirestore();
-      await seedGroup(firestore, currency: Currency.usd);
+      await seedGroup(firestore, currency: CurrencyInfo.cad);
+      await seedCurrency(firestore, code: 'EUR', name: 'Euro', sign: '€');
       await pumpGroupSettings(tester, firestore);
 
       await tester.tap(find.text('Currency'));
@@ -31,8 +36,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final groupDoc = await firestore.collection('groups').doc(groupId).get();
-      expect(groupDoc.data()!['currencyCode'], 'EUR');
-      expect(groupDoc.data()!['currencySign'], '€');
+      expect(groupDoc.data()!['currency'], {'code': 'EUR', 'sign': '€'});
     });
   });
 }
@@ -49,13 +53,16 @@ Future<void> pumpGroupSettings(
     tester,
     groupService: groupRepository,
     group: group,
+    extraProviders: [
+      Provider<CurrencyRepository>(create: (_) => CurrencyRepository(firestore)),
+    ],
   );
   await tester.pumpAndSettle();
 }
 
 Future<void> seedGroup(
   FakeFirebaseFirestore firestore, {
-  required Currency currency,
+  required CurrencyInfo currency,
 }) async {
   final admin = CustomUser(uid: defaultCurrentUserId, name: 'Admin');
   final group = Group(

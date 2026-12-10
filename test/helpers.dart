@@ -1,3 +1,4 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -154,4 +155,35 @@ Expense createNotMarkedExpense({required String authorUid}) {
   incompleteItem.assignees.add(AssigneeDecision(uid: authorUid));
   notMarkedExpense.items.add(incompleteItem);
   return notMarkedExpense;
+}
+
+Future<void> seedCurrency(
+  FakeFirebaseFirestore firestore, {
+  required String code,
+  required String name,
+  String? sign,
+  int sortOrder = 1000,
+  double rate = 1,
+}) async {
+  await firestore.collection('currencies').doc(code).set({
+    'code': code,
+    'name': name,
+    'sign': sign ?? code,
+    'rate': rate,
+    'sortOrder': sortOrder,
+    'searchTerms': getSearchTerms(code, name),
+  });
+}
+
+/// Mirrors `getSearchTerms` in the `updateCurrencies` Firebase Function.
+List<String> getSearchTerms(String code, String name) {
+  final phrases = [code, name, ...name.split(' ')];
+  final terms = phrases.expand((phrase) {
+    final lowercase = phrase.toLowerCase();
+    return List.generate(
+      lowercase.length,
+      (i) => lowercase.substring(0, i + 1),
+    );
+  });
+  return terms.toSet().toList();
 }

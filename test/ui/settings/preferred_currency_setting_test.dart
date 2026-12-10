@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:provider/provider.dart';
 import 'package:statera/business_logic/notifications/notifications_cubit.dart';
 import 'package:statera/business_logic/notifications/notifications_cubit.mocks.dart';
 import 'package:statera/business_logic/user/user_cubit.dart';
@@ -28,6 +29,7 @@ void main() {
     testWidgets('sets the preferred currency', (tester) async {
       final firestore = FakeFirebaseFirestore();
       await seedUser(firestore);
+      await seedCurrency(firestore, code: 'EUR', name: 'Euro', sign: '€');
       await pumpSettingsPage(tester, firestore);
 
       await tapPreferredCurrency(tester);
@@ -35,6 +37,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(await getPreferredCurrency(firestore), 'EUR');
+      expect(await getPreferredCurrencySign(firestore), '€');
       expect(find.text('EUR (€)'), findsOneWidget);
     });
 
@@ -77,6 +80,9 @@ Future<void> pumpSettingsPage(
       child: SettingsPage(),
     ),
     tester,
+    extraProviders: [
+      Provider<CurrencyRepository>(create: (_) => CurrencyRepository(firestore)),
+    ],
   );
   await tester.pumpAndSettle();
 }
@@ -94,8 +100,12 @@ Future<void> seedUser(
     'name': 'Foo',
     'paymentInfo': 'foo@example.com',
     'photoURL': null,
-    if (preferredCurrencyCode != null)
-      'preferredCurrencyCode': preferredCurrencyCode,
+    if (preferredCurrencyCode != null) ...{
+      'preferredCurrency': {
+        'code': preferredCurrencyCode,
+        'sign': preferredCurrencyCode,
+      },
+    },
   });
 }
 
@@ -104,5 +114,15 @@ Future<String?> getPreferredCurrency(FakeFirebaseFirestore firestore) async {
       .collection('users')
       .doc(defaultCurrentUserId)
       .get();
-  return userDoc.data()!['preferredCurrencyCode'];
+  return userDoc.data()!['preferredCurrency']?['code'];
+}
+
+Future<String?> getPreferredCurrencySign(
+  FakeFirebaseFirestore firestore,
+) async {
+  final userDoc = await firestore
+      .collection('users')
+      .doc(defaultCurrentUserId)
+      .get();
+  return userDoc.data()!['preferredCurrency']?['sign'];
 }

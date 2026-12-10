@@ -54,8 +54,8 @@ class ContactHeader extends StatelessWidget {
                               uid,
                               contact.uid,
                             ),
-                      preferredCurrencyCode:
-                          currentUserSnap.data?.preferredCurrencyCode,
+                      preferredCurrency:
+                          currentUserSnap.data?.preferredCurrency,
                       errorBuilder: (context) => _ContactHeaderContent(
                         contact: contact,
                         contactLoading: false,

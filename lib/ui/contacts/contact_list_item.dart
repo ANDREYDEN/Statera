@@ -13,6 +13,7 @@ import 'package:statera/ui/widgets/debt_indicator.dart';
 import 'package:statera/ui/widgets/aggregated_debt_builder.dart';
 import 'package:statera/ui/widgets/user_avatar.dart';
 import 'package:statera/utils/utils.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 class ContactListItem extends StatelessWidget {
   final Contact contact;
@@ -29,8 +30,8 @@ class ContactListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uid = context.select<AuthBloc, String>((authBloc) => authBloc.uid);
-    final preferredCurrencyCode = context.select<UserCubit, String?>(
-      (userCubit) => _getPreferredCurrencyCode(userCubit.state),
+    final preferredCurrency = context.select<UserCubit, CurrencyInfo?>(
+      (userCubit) => _getPreferredCurrency(userCubit.state),
     );
 
     return GroupsBuilder(
@@ -49,7 +50,7 @@ class ContactListItem extends StatelessWidget {
 
         return AggregatedDebtBuilder(
           parts: isLoading ? null : _getSharedDebtParts(uid, groups),
-          preferredCurrencyCode: preferredCurrencyCode,
+          preferredCurrency: preferredCurrency,
           errorBuilder: (context) => _buildAvatar(
             context,
             balanceText: '?',
@@ -139,9 +140,9 @@ class ContactListItem extends StatelessWidget {
         .toList();
   }
 
-  String? _getPreferredCurrencyCode(UserState userState) {
+  CurrencyInfo? _getPreferredCurrency(UserState userState) {
     if (userState is! UserLoaded) return null;
 
-    return userState.user.preferredCurrencyCode;
+    return userState.user.preferredCurrency;
   }
 }

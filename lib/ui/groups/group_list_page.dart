@@ -9,7 +9,7 @@ import 'package:statera/business_logic/payments/new_payments_cubit.dart';
 import 'package:statera/business_logic/user/user_cubit.dart';
 import 'package:statera/data/models/group.dart';
 import 'package:statera/data/services/services.dart';
-import 'package:statera/data/value_objects/currency.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/ui/contacts/contacts_list.dart';
 import 'package:statera/ui/groups/greeting.dart';
 import 'package:statera/ui/groups/group_list_body.dart';
@@ -139,15 +139,10 @@ class GroupListPage extends StatelessWidget {
             validators: [FieldData.requiredValidator],
             initialData: '',
           ),
-          FieldData(
+          FieldData<CurrencyInfo>(
             id: 'currency',
-            label: 'Currency Code',
-            initialData: newGroup.currency.code,
-            validators: [FieldData.requiredValidator, _currencyCodeValidator],
-            formatters: [
-              LengthLimitingTextInputFormatter(3),
-              UpperCaseTextInputFormatter(),
-            ],
+            label: 'Currency',
+            initialData: newGroup.currency,
             isAdvanced: true,
           ),
           FieldData<double>(
@@ -161,7 +156,7 @@ class GroupListPage extends StatelessWidget {
         ],
         onSubmit: (values) async {
           newGroup.name = values['name']!;
-          newGroup.currency = Currency.fromCode(values['currency']);
+          newGroup.currency = values['currency']!;
           newGroup.debtThreshold = values['debt_threshold']!;
 
           groupsCubit.addGroup(newGroup, authBloc.uid);
@@ -170,15 +165,10 @@ class GroupListPage extends StatelessWidget {
     );
   }
 
-  Currency _getPreferredCurrency(BuildContext context) {
+  CurrencyInfo _getPreferredCurrency(BuildContext context) {
     final userState = context.read<UserCubit>().state;
-    if (userState is! UserLoaded) return Currency.usd;
+    if (userState is! UserLoaded) return CurrencyInfo.cad;
 
-    return Currency.fromCode(userState.user.preferredCurrencyCode);
-  }
-
-  String _currencyCodeValidator(String code) {
-    final isSupported = Currency.all.any((currency) => currency.code == code);
-    return isSupported ? '' : 'Unsupported currency';
+    return userState.user.preferredCurrency ?? CurrencyInfo.cad;
   }
 }
