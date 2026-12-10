@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:statera/business_logic/layout/layout_state.dart';
 import 'package:statera/data/models/models.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/ui/widgets/buttons/cancel_button.dart';
 import 'package:statera/ui/widgets/buttons/protected_button.dart';
 import 'package:statera/ui/widgets/collapsible_header.dart';
@@ -12,6 +13,7 @@ import 'package:statera/ui/widgets/dialogs/crud_dialog/narrow_screen_actions.dar
 import 'package:statera/ui/widgets/dialogs/dialog_width.dart';
 import 'package:statera/ui/widgets/info_message.dart';
 import 'package:statera/ui/widgets/inputs/assignee_decisions_picker.dart';
+import 'package:statera/ui/widgets/inputs/currency_picker.dart';
 
 part 'field_data.dart';
 
@@ -239,6 +241,21 @@ class _CRUDDialogState extends State<CRUDDialog> {
             onChanged: isDisabled
                 ? null
                 : (newValue) => _handleFieldChange(field, newValue),
+          ),
+        );
+      } else if (field.initialData is CurrencyInfo) {
+        yield Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: CurrencyPicker(
+            contentPadding: EdgeInsets.zero,
+            label: field.label,
+            selected: field.data,
+            onChanged: isDisabled
+                ? (_) {}
+                : (newValue) {
+                    if (newValue == null) return;
+                    _handleFieldChange(field, newValue);
+                  },
           ),
         );
       } else if (field.initialData is List<AssigneeDecision>) {

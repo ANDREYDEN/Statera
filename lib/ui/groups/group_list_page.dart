@@ -9,6 +9,7 @@ import 'package:statera/business_logic/payments/new_payments_cubit.dart';
 import 'package:statera/business_logic/user/user_cubit.dart';
 import 'package:statera/data/models/group.dart';
 import 'package:statera/data/services/services.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/ui/contacts/contacts_list.dart';
 import 'package:statera/ui/groups/greeting.dart';
 import 'package:statera/ui/groups/group_list_body.dart';
@@ -124,7 +125,8 @@ class GroupListPage extends StatelessWidget {
     final authBloc = context.read<AuthBloc>();
     final groupsCubit = context.read<GroupsCubit>();
 
-    final newGroup = Group.empty(name: '');
+    final newGroup = Group.empty(name: '')
+      ..currency = _getPreferredCurrency(context);
 
     showDialog(
       context: context,
@@ -137,12 +139,10 @@ class GroupListPage extends StatelessWidget {
             validators: [FieldData.requiredValidator],
             initialData: '',
           ),
-          FieldData(
+          FieldData<CurrencyInfo>(
             id: 'currency',
-            label: 'Currency Sign',
-            initialData: newGroup.currencySign,
-            validators: [FieldData.requiredValidator],
-            formatters: [SingleCharacterTextInputFormatter()],
+            label: 'Currency',
+            initialData: newGroup.currency,
             isAdvanced: true,
           ),
           FieldData<double>(
@@ -156,12 +156,19 @@ class GroupListPage extends StatelessWidget {
         ],
         onSubmit: (values) async {
           newGroup.name = values['name']!;
-          newGroup.currencySign = values['currency']!;
+          newGroup.currency = values['currency']!;
           newGroup.debtThreshold = values['debt_threshold']!;
 
           groupsCubit.addGroup(newGroup, authBloc.uid);
         },
       ),
     );
+  }
+
+  CurrencyInfo _getPreferredCurrency(BuildContext context) {
+    final userState = context.read<UserCubit>().state;
+    if (userState is! UserLoaded) return CurrencyInfo.cad;
+
+    return userState.user.preferredCurrency ?? CurrencyInfo.cad;
   }
 }

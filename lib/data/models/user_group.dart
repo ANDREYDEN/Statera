@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:statera/data/enums/enums.dart';
 import 'package:statera/data/utils/mapping_utils.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 class UserGroup {
   String groupId;
@@ -11,6 +12,7 @@ class UserGroup {
   bool archived;
   bool pinned;
   Map<String, Map<String, double>>? balance;
+  CurrencyInfo currency;
 
   UserGroup({
     required this.groupId,
@@ -20,7 +22,8 @@ class UserGroup {
     this.archived = false,
     this.pinned = false,
     this.balance,
-  });
+    CurrencyInfo? currency,
+  }) : currency = currency ?? CurrencyInfo.cad;
 
   void toggleArchive() {
     if (archived) {
@@ -55,6 +58,7 @@ class UserGroup {
       'archived': archived,
       'pinned': pinned,
       'balance': balance,
+      'currency': currency.toJson(),
     };
   }
 
@@ -69,6 +73,7 @@ class UserGroup {
       archived: data['archived'] ?? false,
       pinned: data['pinned'] ?? false,
       balance: mapBalance(data['balance']),
+      currency: CurrencyInfo.fromFirestore(data['currency']),
     );
   }
 

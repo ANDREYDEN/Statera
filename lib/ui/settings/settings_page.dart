@@ -13,6 +13,7 @@ import 'package:statera/ui/settings/logout_button.dart';
 import 'package:statera/ui/settings/primary_color_picker.dart';
 import 'package:statera/ui/settings/profile_completion/profile_completion.dart';
 import 'package:statera/ui/widgets/danger_zone.dart';
+import 'package:statera/ui/widgets/inputs/currency_picker.dart';
 import 'package:statera/ui/widgets/inputs/setting_input.dart';
 import 'package:statera/ui/widgets/page_scaffold.dart';
 import 'package:statera/ui/widgets/section_title.dart';
@@ -129,6 +130,14 @@ class _SettingsPageState extends State<SettingsPage>
               SizedBox(height: 40),
               SectionTitle('General'),
               PrimaryColorPicker(),
+              CurrencyPicker(
+                label: 'Preferred Currency',
+                selected: user.preferredCurrency,
+                automaticLabel: 'Automatic',
+                onChanged: (currency) {
+                  _userCubit.updatePreferredCurrency(user.uid, currency);
+                },
+              ),
               SizedBox(height: 40),
               DangerZone(
                 children: [

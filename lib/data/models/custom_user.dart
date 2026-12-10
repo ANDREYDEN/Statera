@@ -1,13 +1,15 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:statera/data/value_objects/profile_part.dart';
 import 'package:uuid/uuid.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 class CustomUser {
   late final String uid;
   late final String name;
   late final String? photoURL;
   final String? paymentInfo;
+
+  final CurrencyInfo? preferredCurrency;
   // not part of the Firestore document
   final bool isActive;
 
@@ -16,9 +18,13 @@ class CustomUser {
     required this.name,
     this.photoURL,
     this.paymentInfo,
+    this.preferredCurrency,
   }) : isActive = true;
 
-  CustomUser.fromUser(User user) : paymentInfo = null, isActive = true {
+  CustomUser.fromUser(User user)
+    : paymentInfo = null,
+      preferredCurrency = null,
+      isActive = true {
     this.uid = user.uid;
     this.name = user.displayName ?? 'anonymous';
     this.photoURL = user.photoURL;
@@ -29,6 +35,7 @@ class CustomUser {
     String? uid,
     this.photoURL,
     this.paymentInfo,
+    this.preferredCurrency,
     this.isActive = true,
   }) {
     this.uid = uid ?? Uuid().v1();
@@ -40,6 +47,7 @@ class CustomUser {
       name = '',
       photoURL = null,
       paymentInfo = null,
+      preferredCurrency = null,
       isActive = false;
 
   List<ProfilePart> get profileParts => [
@@ -77,6 +85,9 @@ class CustomUser {
       name: data['name'] ?? 'anonymous',
       photoURL: data['photoURL'],
       paymentInfo: data['paymentInfo'],
+      preferredCurrency: data['preferredCurrency'] == null
+          ? null
+          : CurrencyInfo.fromFirestore(data['preferredCurrency']),
     );
   }
 
@@ -86,6 +97,7 @@ class CustomUser {
       'name': name,
       'photoURL': photoURL,
       'paymentInfo': paymentInfo,
+      'preferredCurrency': preferredCurrency?.toJson(),
     };
   }
 }

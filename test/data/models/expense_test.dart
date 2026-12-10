@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/models/models.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 void main() {
   group('Expense', () {
@@ -451,6 +452,27 @@ void main() {
         var firestoreExpense = Expense.fromJson(expense.toJson());
         expect(expense, firestoreExpense);
         expect(expense == firestoreExpense, isTrue);
+      });
+
+      test('preserves the currency', () {
+        final expense = Expense(
+          name: 'foo',
+          authorUid: authorUid,
+          currency: const CurrencyInfo(code: 'EUR', sign: '€'),
+        )..date = null;
+
+        final json = expense.toJson();
+        final firestoreExpense = Expense.fromJson(json);
+
+        expect(json['currency'], {'code': 'EUR', 'sign': '€'});
+        expect(firestoreExpense.currency.code, 'EUR');
+      });
+
+      test('defaults legacy expenses to CAD', () {
+        final expense = Expense(name: 'foo', authorUid: authorUid)..date = null;
+        final json = expense.toJson()..remove('currency');
+
+        expect(Expense.fromJson(json).currency, CurrencyInfo.cad);
       });
     });
   });

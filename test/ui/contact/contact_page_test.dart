@@ -6,12 +6,14 @@ import 'package:provider/provider.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/error_service_mock.dart';
 import 'package:statera/data/services/services.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/ui/contact/contact_page.dart';
 
 import '../../helpers.dart';
 
 const currentUid = 'me';
 const contactUid = 'contact';
+const eur = CurrencyInfo(code: 'EUR', sign: '€');
 
 void main() {
   group('ContactPage', () {
@@ -19,6 +21,50 @@ void main() {
 
     setUp(() {
       firestore = FakeFirebaseFirestore();
+    });
+
+    group('total debt', () {
+      testWidgets('sums debt that is in a single currency', (tester) async {
+        await seedUsers(firestore);
+        await seedGroup(firestore, 'owing', owedToContact: 30);
+        await seedGroup(firestore, 'owed', owedToContact: -20);
+        await pumpContactPage(tester, firestore);
+
+        expect(find.text('\$10.00'), findsOneWidget);
+      });
+
+      testWidgets('converts debt into the most common currency', (
+        tester,
+      ) async {
+        await seedUsers(firestore);
+        await seedRates(firestore);
+        await seedGroup(firestore, 'eur1', owedToContact: 10, currency: eur);
+        await seedGroup(firestore, 'eur2', owedToContact: 10, currency: eur);
+        await seedGroup(firestore, 'cad', owedToContact: 10);
+        await pumpContactPage(tester, firestore);
+
+        expect(find.text('≈€25.00'), findsOneWidget);
+      });
+
+      testWidgets('converts debt into the preferred currency', (tester) async {
+        await seedUsers(firestore, preferredCurrencyCode: 'CAD');
+        await seedRates(firestore);
+        await seedGroup(firestore, 'eur', owedToContact: 10, currency: eur);
+        await pumpContactPage(tester, firestore);
+
+        expect(find.text('≈\$20.00'), findsOneWidget);
+      });
+
+      testWidgets('shows an error when exchange rates are unavailable', (
+        tester,
+      ) async {
+        await seedUsers(firestore);
+        await seedGroup(firestore, 'eur', owedToContact: 10, currency: eur);
+        await seedGroup(firestore, 'cad', owedToContact: 10);
+        await pumpContactPage(tester, firestore);
+
+        expect(find.text('Unable to convert currencies'), findsOneWidget);
+      });
     });
 
     group('settling debt', () {
@@ -91,6 +137,30 @@ void main() {
         expect(await getBalance(firestore, groupId: 'owed'), 0);
       });
 
+      testWidgets('creates each payment in the currency of its group', (
+        tester,
+      ) async {
+        await seedUsers(firestore);
+        await seedRates(firestore);
+        await seedGroup(firestore, 'cad', owedToContact: 30);
+        await seedGroup(firestore, 'eur', owedToContact: 10, currency: eur);
+        await pumpContactPage(tester, firestore);
+
+        await settleDebt(tester);
+
+        final payments = await getPayments(firestore);
+        final eurPayment = payments.singleWhere(
+          (payment) => payment['groupId'] == 'eur',
+        );
+        expect(eurPayment['currency']['code'], 'EUR');
+        expect(eurPayment['value'], 10);
+        final cadPayment = payments.singleWhere(
+          (payment) => payment['groupId'] == 'cad',
+        );
+        expect(cadPayment['currency']['code'], 'CAD');
+        expect(cadPayment['value'], 30);
+      });
+
       testWidgets('does not create payments when cancelled', (tester) async {
         await seedUsers(firestore);
         await seedGroup(firestore, 'owing', owedToContact: 30);
@@ -131,17 +201,32 @@ void main() {
   });
 }
 
-Future<void> seedUsers(FakeFirebaseFirestore firestore) async {
-  await firestore.collection('users').doc(currentUid).set({'name': 'Me'});
+Future<void> seedUsers(
+  FakeFirebaseFirestore firestore, {
+  String? preferredCurrencyCode,
+}) async {
+  await firestore.collection('users').doc(currentUid).set({
+    'name': 'Me',
+    if (preferredCurrencyCode != null) ...{
+      'preferredCurrency': {'code': preferredCurrencyCode, 'sign': '\$'},
+    },
+  });
   await firestore.collection('users').doc(contactUid).set({'name': 'Contact'});
+}
+
+/// Rates are relative to CAD: 1 CAD = 0.5 EUR.
+Future<void> seedRates(FakeFirebaseFirestore firestore) async {
+  await seedCurrency(firestore, code: 'EUR', name: 'Euro', rate: 0.5);
 }
 
 Future<void> seedGroup(
   FakeFirebaseFirestore firestore,
   String id, {
   required double owedToContact,
+  CurrencyInfo? currency,
 }) async {
   final group = Group(
+    currency: currency,
     id: id,
     name: 'Group $id',
     adminId: currentUid,
@@ -179,9 +264,13 @@ Future<void> pumpContactPage(
       Provider<ContactRepository>(
         create: (_) => ContactRepository(firestore),
       ),
+      Provider<CurrencyRepository>(create: (_) => CurrencyRepository(firestore)),
       Provider<ErrorService>(create: (_) => MockErrorService()),
     ],
   );
+  await tester.pumpAndSettle();
+  // let the payment list mark the loaded payments as viewed
+  await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
 }
 

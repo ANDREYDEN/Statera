@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/exceptions/exceptions.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/services/services.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/utils/helpers.dart';
 
 main() {
@@ -186,10 +187,7 @@ main() {
         );
 
         final coordinationRepo = CoordinationRepository(firestore);
-        await coordinationRepo.settleDebt(
-          uid: admin.uid,
-          otherUid: member.uid,
-        );
+        await coordinationRepo.settleDebt(uid: admin.uid, otherUid: member.uid);
 
         final payments = await getPayments(firestore);
         expect(payments, hasLength(2));
@@ -221,6 +219,34 @@ main() {
         }
       });
 
+      test('creates each payment in the currency of its group', () async {
+        final euroGroup = Group(
+          id: 'euroGroupId',
+          name: 'Euro Group',
+          members: [admin, member],
+          currency: const CurrencyInfo(code: 'EUR', sign: '€'),
+        );
+        final balance = {
+          admin.uid: {member.uid: 10.0},
+          member.uid: {admin.uid: -10.0},
+        };
+        await seedGroup(firestore, testGroup, balance: balance);
+        await seedGroup(firestore, euroGroup, balance: balance);
+
+        final coordinationRepo = CoordinationRepository(firestore);
+        await coordinationRepo.settleDebt(uid: admin.uid, otherUid: member.uid);
+
+        final payments = await getPayments(firestore);
+        final currencyByGroup = {
+          for (final payment in payments) payment.groupId: payment.currency,
+        };
+        expect(currencyByGroup[testGroup.id], CurrencyInfo.cad);
+        expect(
+          currencyByGroup[euroGroup.id],
+          const CurrencyInfo(code: 'EUR', sign: '€'),
+        );
+      });
+
       test('skips groups with no debt to settle', () async {
         final noBalanceGroup = Group(
           id: 'noBalanceGroupId',
@@ -245,10 +271,7 @@ main() {
         );
 
         final coordinationRepo = CoordinationRepository(firestore);
-        await coordinationRepo.settleDebt(
-          uid: admin.uid,
-          otherUid: member.uid,
-        );
+        await coordinationRepo.settleDebt(uid: admin.uid, otherUid: member.uid);
 
         expect(await getPayments(firestore), isEmpty);
         final group = await getGroup(firestore, unsharedGroup.id!);

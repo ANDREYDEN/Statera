@@ -47,3 +47,5 @@ const kExpenseUpdateDelay = Duration(milliseconds: 1500);
 
 const kDefaultTax = .13;
 const kDefaultTip = .15;
+
+const kBaseCurrencyCode = 'CAD';

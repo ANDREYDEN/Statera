@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:statera/data/models/models.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 
 void main() {
   const mockUserId = '145';
@@ -90,9 +91,7 @@ void main() {
     final ower = CustomUser(uid: 'ower', name: 'another member');
 
     test('can get memebers who owe to a given user', () {
-      final group = Group.empty(
-        members: [member, receiver, ower],
-      );
+      final group = Group.empty(members: [member, receiver, ower]);
 
       group.balance[member.uid]![receiver.uid] = 10;
       group.balance[receiver.uid]![member.uid] = -10;
@@ -106,9 +105,7 @@ void main() {
     });
 
     test('can get memebers who a given user owes to', () {
-      final group = Group.empty(
-        members: [member, receiver, ower],
-      );
+      final group = Group.empty(members: [member, receiver, ower]);
 
       group.balance[member.uid]![receiver.uid] = 10;
       group.balance[receiver.uid]![member.uid] = -10;
@@ -122,9 +119,7 @@ void main() {
     });
 
     test('can check if redirect is possible', () {
-      final group = Group.empty(
-        members: [member, receiver, ower],
-      );
+      final group = Group.empty(members: [member, receiver, ower]);
 
       expect(group.canRedirect(member.uid), isFalse);
 
@@ -140,9 +135,7 @@ void main() {
     });
 
     test('can estimate redirect', () {
-      final group = Group.empty(
-        members: [member, receiver, ower],
-      );
+      final group = Group.empty(members: [member, receiver, ower]);
 
       group.balance[ower.uid]![member.uid] = 3;
       group.balance[member.uid]![ower.uid] = -3;
@@ -175,39 +168,50 @@ void main() {
       ] = testCase;
 
       test(
-          'can redirect debt from A--[$owerMemberDebt]-->B--[$memberDebt]-->C($owerReceiverDebt) to A--[$expectedOwerMemberDebt]-->B--[$expectedMemberDebt]-->C($expectedOwerReceiverDebt)',
-          () {
-        final group = Group.empty(
-          members: [member, receiver, ower],
-        );
+        'can redirect debt from A--[$owerMemberDebt]-->B--[$memberDebt]-->C($owerReceiverDebt) to A--[$expectedOwerMemberDebt]-->B--[$expectedMemberDebt]-->C($expectedOwerReceiverDebt)',
+        () {
+          final group = Group.empty(members: [member, receiver, ower]);
 
-        group.balance[ower.uid]![member.uid] = owerMemberDebt;
-        group.balance[member.uid]![ower.uid] = -owerMemberDebt;
-        group.balance[member.uid]![receiver.uid] = memberDebt;
-        group.balance[receiver.uid]![member.uid] = -memberDebt;
-        group.balance[ower.uid]![receiver.uid] = owerReceiverDebt;
-        group.balance[receiver.uid]![ower.uid] = -owerReceiverDebt;
+          group.balance[ower.uid]![member.uid] = owerMemberDebt;
+          group.balance[member.uid]![ower.uid] = -owerMemberDebt;
+          group.balance[member.uid]![receiver.uid] = memberDebt;
+          group.balance[receiver.uid]![member.uid] = -memberDebt;
+          group.balance[ower.uid]![receiver.uid] = owerReceiverDebt;
+          group.balance[receiver.uid]![ower.uid] = -owerReceiverDebt;
 
-        final redirect = group.estimateRedirect(
-          authorUid: member.uid,
-          owerUid: ower.uid,
-          receiverUid: receiver.uid,
-        );
-        redirect.execute(group);
+          final redirect = group.estimateRedirect(
+            authorUid: member.uid,
+            owerUid: ower.uid,
+            receiverUid: receiver.uid,
+          );
+          redirect.execute(group);
 
-        expect(group.balance[ower.uid]![member.uid],
-            closeTo(expectedOwerMemberDebt, 0.001));
-        expect(group.balance[member.uid]![ower.uid],
-            closeTo(-expectedOwerMemberDebt, 0.001));
-        expect(group.balance[member.uid]![receiver.uid],
-            closeTo(expectedMemberDebt, 0.001));
-        expect(group.balance[receiver.uid]![member.uid],
-            closeTo(-expectedMemberDebt, 0.001));
-        expect(group.balance[ower.uid]![receiver.uid],
-            closeTo(expectedOwerReceiverDebt, 0.001));
-        expect(group.balance[receiver.uid]![ower.uid],
-            closeTo(-expectedOwerReceiverDebt, 0.001));
-      });
+          expect(
+            group.balance[ower.uid]![member.uid],
+            closeTo(expectedOwerMemberDebt, 0.001),
+          );
+          expect(
+            group.balance[member.uid]![ower.uid],
+            closeTo(-expectedOwerMemberDebt, 0.001),
+          );
+          expect(
+            group.balance[member.uid]![receiver.uid],
+            closeTo(expectedMemberDebt, 0.001),
+          );
+          expect(
+            group.balance[receiver.uid]![member.uid],
+            closeTo(-expectedMemberDebt, 0.001),
+          );
+          expect(
+            group.balance[ower.uid]![receiver.uid],
+            closeTo(expectedOwerReceiverDebt, 0.001),
+          );
+          expect(
+            group.balance[receiver.uid]![ower.uid],
+            closeTo(-expectedOwerReceiverDebt, 0.001),
+          );
+        },
+      );
     });
 
     test('can suggest best redirect for a given user', () {
@@ -247,11 +251,7 @@ void main() {
         expect(firestoreData['memberIds'], equals(memberIds));
       });
 
-      [
-        (1 / 3, 0.33),
-        (0.999999, 1),
-        (0.000001, 0),
-      ].forEach((testCase) {
+      [(1 / 3, 0.33), (0.999999, 1), (0.000001, 0)].forEach((testCase) {
         final (actualBalance, expectedBalance) = testCase;
         test('maps balance from ${actualBalance} to ${expectedBalance}', () {
           final firstMember = CustomUser(uid: 'first', name: 'First');
@@ -280,14 +280,39 @@ void main() {
         'name': name,
         'adminId': adminId,
         'members': [
-          {'uid': adminId, 'name': 'admin'}
-        ]
+          {'uid': adminId, 'name': 'admin'},
+        ],
       };
 
       final group = Group.fromFirestore(firestoreData, id: id);
       expect(group.id, equals(id));
       expect(group.name, equals(name));
       expect(group.admin.uid, equals(adminId));
+    });
+
+    test('writes the currency as a nested map', () {
+      final group = Group.empty(members: [mockUser])
+        ..currency = const CurrencyInfo(code: 'EUR', sign: '€');
+
+      final firestoreData = group.toFirestore();
+
+      expect(firestoreData['currency'], {'code': 'EUR', 'sign': '€'});
+    });
+
+    test('infers the currency of a legacy document from its sign', () {
+      final group = Group.fromFirestore({
+        'name': 'Foo',
+        'currencySign': '€',
+      }, id: 'foo');
+
+      expect(group.currency.code, 'EUR');
+      expect(group.currencySign, '€');
+    });
+
+    test('defaults to CAD when the document has no currency', () {
+      final group = Group.fromFirestore({'name': 'Foo'}, id: 'foo');
+
+      expect(group.currency, CurrencyInfo.cad);
     });
   });
 }

@@ -5,6 +5,7 @@ import 'package:statera/data/enums/enums.dart';
 import 'package:statera/data/models/items_list_converter.dart';
 import 'package:statera/data/models/models.dart';
 import 'package:statera/data/utils/firestore_date_time_converter.dart';
+import 'package:statera/data/value_objects/currency_info.dart';
 import 'package:statera/utils/constants.dart';
 
 part 'expense.g.dart';
@@ -25,6 +26,7 @@ class Expense {
   @FirestoreDateTimeConverter()
   DateTime? finalizedDate;
   ExpenseSettings settings;
+  CurrencyInfo currency;
 
   @JsonKey(includeFromJson: false, includeToJson: true)
   List<String> get unmarkedAssigneeIds =>
@@ -37,12 +39,14 @@ class Expense {
     List<Item>? items,
     List<String>? assigneeUids,
     ExpenseSettings? settings,
+    CurrencyInfo? currency,
     this.finalizedDate,
     this.id = '',
   }) : items = items ?? [],
        assigneeUids = assigneeUids ?? [authorUid],
        date = DateTime.now(),
-       settings = settings ?? ExpenseSettings();
+       settings = settings ?? ExpenseSettings(),
+       currency = currency ?? CurrencyInfo.cad;
 
   Expense.empty({String? groupId})
     : this(name: 'Empty', authorUid: '', groupId: groupId);
@@ -205,6 +209,7 @@ class Expense {
         authorUid: other.authorUid,
         groupId: other.groupId,
         settings: settings ?? ExpenseSettings.from(other.settings),
+        currency: other.currency,
       )
       ..id = other.id
       ..date = other.date
@@ -235,7 +240,8 @@ class Expense {
         other.authorUid == authorUid &&
         other.date == date &&
         other.finalizedDate == finalizedDate &&
-        other.settings == settings;
+        other.settings == settings &&
+        other.currency == currency;
   }
 
   int get itemsHash => items.fold(0, (cur, e) => cur ^ e.hashCode);
@@ -252,7 +258,8 @@ class Expense {
         authorUid.hashCode ^
         date.hashCode ^
         finalizedDate.hashCode ^
-        settings.hashCode;
+        settings.hashCode ^
+        currency.hashCode;
   }
 
   @override
